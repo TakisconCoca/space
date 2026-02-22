@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space de Coquita - Perfil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&family=Fredoka:wght@400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-brown: #3a2820;
+            --medium-brown: #5c4135;
+            --cream: #f2e8d5;
+            --accent-tan: #b08d75;
+            --romantic-pink: #ff85a1;
+        }
+
+        body {
+            background-color: var(--dark-brown);
+            font-family: 'Quicksand', sans-serif;
+            color: var(--cream);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .bg-pattern {
+            background-image: linear-gradient(rgba(58, 40, 32, 0.9), rgba(58, 40, 32, 0.9)), 
+                              url('https://images.unsplash.com/photo-1514894780063-587ff3f215b5?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-attachment: fixed;
+        }
+
+        .polaroid-container {
+            position: relative;
+            transform: rotate(5deg);
+            transition: transform 0.3s ease;
+        }
+
+        .polaroid-container:hover {
+            transform: rotate(2deg) scale(1.02);
+        }
+
+        .white-bar-buttons {
+            position: absolute;
+            bottom: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1.5rem;
+            z-index: 20;
+        }
+
+        .heart-btn {
+            width: 50px;
+            height: 50px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .heart-btn:hover {
+            transform: scale(1.1);
+            background-color: var(--cream);
+        }
+
+        .heart-btn svg {
+            fill: var(--accent-tan);
+            width: 24px;
+            height: 24px;
+        }
+
+        .profile-card {
+            background: rgba(92, 65, 53, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(242, 232, 213, 0.1);
+            position: relative;
+        }
+
+        /* Modal para imágenes */
+        #photo-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        #photo-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 95%;
+            width: 800px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: var(--cream);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px rgba(242, 232, 213, 0.5);
+        }
+
+        .modal-image {
+            border: 6px solid white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-height: 70vh;
+            margin: 0 auto;
+            object-fit: contain;
+        }
+
+        /* Animación Romántica (Usada para los botones interactivos) */
+        @keyframes romanticPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 133, 161, 0.7); border-color: var(--romantic-pink); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(255, 133, 161, 0); border-color: #ff4d6d; }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 133, 161, 0); border-color: var(--romantic-pink); }
+        }
+
+        .romantic-active {
+            animation: romanticPulse 2s infinite;
+            background-color: rgba(255, 133, 161, 0.3) !important;
+            border: 2px solid var(--romantic-pink) !important;
+        }
+
+        .romantic-active span, .romantic-active svg {
+            color: #ffeef2 !important;
+            fill: #ffeef2 !important;
+            text-shadow: 0 0 5px rgba(255, 77, 109, 0.8);
+        }
+
+        /* Corazones Flotantes del día 03 (Celebración botón) */
+        .celebration-heart {
+            position: absolute;
+            color: var(--romantic-pink);
+            pointer-events: none;
+            z-index: 50;
+            animation: heartFly 2.5s ease-out forwards;
+            font-size: 24px;
+            text-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
+
+        @keyframes heartFly {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            10% { opacity: 1; transform: translateY(-10px) scale(1); }
+            100% { transform: translateY(-200px) scale(1.5) rotate(var(--r)); opacity: 0; }
+        }
+
+        /* Corazones Flotantes del Fondo Global (Sin lag) */
+        .bg-heart-anim {
+            position: absolute;
+            color: var(--romantic-pink);
+            will-change: transform, opacity;
+            pointer-events: none;
+            animation: floatBackgroundHearts var(--duration) ease-in-out forwards;
+        }
+
+        @keyframes floatBackgroundHearts {
+            0% { 
+                opacity: 0; 
+                transform: translate(0, 0) scale(var(--s)) rotate(0deg); 
+            }
+            20% { 
+                opacity: var(--max-opacity); 
+            }
+            80% { 
+                opacity: var(--max-opacity); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(var(--rot)); 
+            }
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen flex flex-col items-center py-10 px-4">
+
+    <!-- Contenedor para el fondo animado de corazones -->
+    <div id="bg-hearts-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Modal Dinámico (Solo imágenes) -->
+    <div id="photo-modal" onclick="closeModal()" class="z-50">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h2 id="modal-title" class="modal-title"></h2>
+            <img id="modal-img" src="" alt="Recuerdo" class="modal-image">
+            <p class="mt-4 text-cream/70 text-xs text-center">Toca fuera para cerrar</p>
+        </div>
+    </div>
+
+    <!-- El contenido principal se mantiene por encima del fondo animado gracias a relative y z-10 -->
+    <header class="text-center mb-12 relative z-10">
+        <h2 class="text-xl tracking-[0.3em] uppercase opacity-70 mb-2">Space de</h2>
+        <h1 class="text-6xl md:text-8xl font-bold tracking-tighter" style="color: var(--cream);">COQUITA</h1>
+    </header>
+
+    <main class="w-full max-w-5xl grid md:grid-cols-2 gap-12 items-center relative z-10">
+        
+        <!-- Polaroid -->
+        <div class="flex justify-center">
+            <div class="polaroid-container w-full max-w-sm bg-white p-4 pb-24 shadow-2xl rounded-sm">
+                <div class="overflow-hidden aspect-[4/5] bg-gray-200">
+                    <img src="https://xatimg.com/image/fg5PNvUJKC3y.jpg" 
+                         alt="Coquita Profile" 
+                         class="w-full h-full object-cover">
+                </div>
+                
+                <div class="white-bar-buttons">
+                    <button class="heart-btn" onclick="openModal('Mi pato y yo ♡', 'https://xatimg.com/image/LzhDHmlMmT9G.jpg')">
+                        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                    <button class="heart-btn" onclick="openModal('', 'https://xatimg.com/image/zyqXr0yhCaCi.png')">
+                        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                    <button class="heart-btn" onclick="openModal('', 'https://xatimg.com/image/5s9mgeykvOyW.png')">
+                        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Información -->
+        <div class="profile-card p-8 space-y-6 text-center">
+            <section>
+                <p class="text-2xl leading-relaxed opacity-90">
+                    𝙸 𝙳 𝙸 𝙻 𝙸 𝙾<br>
+                    <span class="text-lg opacity-80">~❀</span>
+                </p>
+            </section>
+
+            <section class="grid grid-cols-2 gap-4">
+                <!-- Botón de Audio (Pausa/Reproduce) -->
+                <button id="btn-music-toggle" onclick="toggleBackgroundMusic(event)" 
+                   class="p-4 bg-white/5 rounded-xl text-center flex items-center justify-center cursor-pointer group transition-all hover:bg-white/10 w-full"
+                   aria-label="Pausar o reproducir música">
+                    <!-- Icono de Play -->
+                    <svg id="icon-play" class="w-12 h-12 text-white fill-current opacity-70 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <!-- Icono de Pausa (Oculto por defecto) -->
+                    <svg id="icon-pause" class="w-12 h-12 text-white fill-current opacity-70 group-hover:opacity-100 transition-opacity hidden" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                </button>
+                
+                <!-- Botón de Contador Dinámico -->
+                <div id="date-card" class="p-4 bg-white/5 rounded-xl text-center flex flex-col justify-center transition-all relative overflow-hidden">
+                    <span id="days-passed" class="block text-2xl font-bold">...</span>
+                    <span id="countdown-text" class="text-[10px] uppercase opacity-60">Calculando...</span>
+                </div>
+            </section>
+
+            <nav class="space-y-3 pt-4">
+                <a href="https://xat.com/wanderful" target="_blank" class="block w-full py-3 bg-white text-[#3a2820] text-center font-bold rounded-full hover:bg-[#f2e8d5] transition-colors">
+                    Wanderful
+                </a>
+                <a href="https://xat.me/xTakis" target="_blank" class="block w-full py-3 border border-white/40 text-center font-bold rounded-full hover:bg-white/10 transition-colors">
+                    Mi amor bonito ♡
+                </a>
+            </nav>
+        </div>
+
+    </main>
+
+    <footer class="mt-20 opacity-40 text-sm text-center relative z-10">
+        <p class="font-bold">Te amo mi amor</p>
+        <p class="mt-1">Tu Takito ♡</p>
+    </footer>
+
+    <script>
+        // --- Modal functions ---
+        function openModal(title, source) {
+            const modal = document.getElementById('photo-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalImg = document.getElementById('modal-img');
+            
+            modalTitle.style.display = title ? 'block' : 'none';
+            if (title) modalTitle.innerText = title;
+            
+            modalImg.src = source;
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('photo-modal');
+            modal.classList.remove('active');
+            setTimeout(() => modal.style.display = 'none', 400);
+        }
+
+        // --- Lógica de Fondo de Corazones (Fluido y sin lag) ---
+        function initBackgroundHearts() {
+            const container = document.getElementById('bg-hearts-container');
+            
+            // Crear un corazón cada 500ms
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '♥';
+                heart.className = 'bg-heart-anim';
+                
+                // Variables aleatorias para variedad visual
+                const size = Math.random() * 1.5 + 0.5; // Escala entre 0.5 y 2.0
+                const leftPos = Math.random() * 100; // Posición X inicial (0% a 100%)
+                const topPos = Math.random() * 100; // Posición Y inicial (0% a 100%)
+                const duration = Math.random() * 6 + 8; // Duración lenta: entre 8 y 14 segundos
+                const maxOpacity = Math.random() * 0.4 + 0.1; // Opacidad máxima entre 0.1 y 0.5 (sutil)
+                
+                // Movimiento aleatorio
+                const dx = (Math.random() - 0.5) * 150; // Movimiento horizontal (-75px a 75px)
+                const dy = -(Math.random() * 100 + 100); // Movimiento vertical hacia arriba (-100px a -200px)
+                const rot = (Math.random() - 0.5) * 90; // Rotación aleatoria
+                
+                // Aplicar estilos
+                heart.style.left = leftPos + '%';
+                heart.style.top = topPos + '%';
+                heart.style.setProperty('--s', size);
+                heart.style.setProperty('--duration', duration + 's');
+                heart.style.setProperty('--max-opacity', maxOpacity);
+                heart.style.setProperty('--dx', dx + 'px');
+                heart.style.setProperty('--dy', dy + 'px');
+                heart.style.setProperty('--rot', rot + 'deg');
+                
+                container.appendChild(heart);
+                
+                // Limpiar el corazón del DOM cuando termine su animación para evitar lag
+                setTimeout(() => heart.remove(), duration * 1000);
+            }, 500); // Frecuencia de aparición
+        }
+
+        // --- Lógica de Fechas ---
+        function updateDateCounters() {
+            const startDate = new Date(2023, 2, 3);
+            const today = new Date();
+            
+            const todayReset = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            const startReset = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+
+            const diffTime = todayReset - startReset;
+            const daysPassed = Math.round(diffTime / (1000 * 60 * 60 * 24));
+            document.getElementById('days-passed').innerText = daysPassed + " Días";
+
+            let targetDate = new Date(today.getFullYear(), today.getMonth(), 3);
+            if (today.getDate() > 3) {
+                targetDate.setMonth(targetDate.getMonth() + 1);
+            }
+            targetDate.setHours(0,0,0,0);
+            
+            const diffToTarget = targetDate - todayReset;
+            const daysToTarget = Math.round(diffToTarget / (1000 * 60 * 60 * 24));
+            
+            const countdownEl = document.getElementById('countdown-text');
+            const cardEl = document.getElementById('date-card');
+
+            if (today.getDate() === 3) {
+                countdownEl.innerText = "¡Feliz 03 mi vida! ♡";
+                countdownEl.style.fontSize = "12px";
+                countdownEl.style.fontWeight = "bold";
+                cardEl.classList.add('romantic-active');
+                startHeartCelebration(cardEl);
+            } else {
+                const dayWord = daysToTarget === 1 ? 'día' : 'días';
+                countdownEl.innerText = `Faltan ${daysToTarget} ${dayWord} para el 03`;
+                cardEl.classList.remove('romantic-active');
+            }
+        }
+
+        function startHeartCelebration(container) {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '♥';
+                heart.className = 'celebration-heart';
+                heart.style.left = Math.random() * 80 + 10 + '%';
+                heart.style.setProperty('--r', (Math.random() * 40 - 20) + 'deg');
+                container.appendChild(heart);
+                setTimeout(() => heart.remove(), 2500);
+            }, 800);
+        }
+
+        // --- Lógica de Música de Fondo Invisible ---
+        const bgAudioUrl = "https://dl.dropboxusercontent.com/scl/fi/6aqhdxpwqeferg6hfvbiu/Nicki-Minaj-Marilyn-Monroe-Lyrics-Video.mp4?rlkey=5ytx8u6aqcrecp6mq80etu5l3&st=8zi5nxvj";
+        const bgAudio = new Audio(bgAudioUrl);
+        bgAudio.loop = true;
+
+        // Iniciar la música de fondo con cualquier clic en la pantalla
+        document.body.addEventListener('click', function(e) {
+            const musicBtn = document.getElementById('btn-music-toggle');
+            const isClickOnBtn = musicBtn && musicBtn.contains(e.target);
+
+            // Si el clic NO fue en el botón de música y está pausada, reproducimos
+            if (!isClickOnBtn && bgAudio.paused) {
+                bgAudio.play().catch(err => console.log("Esperando interacción para reproducir", err));
+            }
+        });
+
+        // Actualizar iconos de play/pausa cuando el audio cambia de estado
+        bgAudio.addEventListener('play', () => {
+            document.getElementById('icon-play').classList.add('hidden');
+            document.getElementById('icon-pause').classList.remove('hidden');
+            document.getElementById('btn-music-toggle').classList.add('romantic-active');
+        });
+
+        bgAudio.addEventListener('pause', () => {
+            document.getElementById('icon-pause').classList.add('hidden');
+            document.getElementById('icon-play').classList.remove('hidden');
+            document.getElementById('btn-music-toggle').classList.remove('romantic-active');
+        });
+
+        // Alternar Play / Pausa al tocar el botón
+        function toggleBackgroundMusic(event) {
+            if (event) event.stopPropagation(); // Evitar que el clic active la regla global del 'body'
+            
+            if (bgAudio.paused) {
+                bgAudio.play();
+            } else {
+                bgAudio.pause();
+            }
+        }
+
+        window.onload = function() {
+            updateDateCounters();
+            initBackgroundHearts(); // Inicializamos el fondo dinámico de corazones
+        };
+    </script>
+
+</body>
+</html>
